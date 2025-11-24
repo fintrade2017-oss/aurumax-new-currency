@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cryptotracker by DBHK</title>
+    
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+
+    <!-- =================== CSS STYLES =================== -->
+    <style>
+        :root {
+            --gold-color: #d4af37;
+            --dark-bg: #121212;
+            --card-bg: #1e1e1e;
+            --text-color: #e0e0e0;
+            --text-secondary: #a0a0a0;
+            --positive-color: #4caf50;
+            --negative-color: #f44336;
+            --primary-font: 'Poppins', sans-serif;
+        }
+
+        body {
+            margin: 0;
+            font-family: var(--primary-font);
+            background-color: #2c2c2c;
+            color: var(--text-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 430px;
+            height: 90vh;
+            max-height: 900px;
+            background-color: var(--dark-bg);
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Header */
+        .app-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 20px;
+            background-color: var(--card-bg);
+            border-bottom: 1px solid #333;
+        }
+
+        .logo-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+        }
+
+        .app-header h1 {
+            margin: 0;
+            font-size: 1.2em;
+            font-weight: 600;
+            color: var(--gold-color);
+        }
+
+        .lang-toggle {
+            background: none;
+            border: 1px solid var(--gold-color);
+            color: var(--gold-color);
+            padding: 5px 10px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.8em;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        .lang-toggle:hover {
+            background-color: var(--gold-color);
+            color: var(--dark-bg);
+        }
+
+        /* Main Content */
+        .app-main {
+            flex-grow: 1;
+            overflow-y: auto;
+            padding: 20px;
+        }
+
+        .view {
+            display: none;
+        }
+
+        .view.active {
+            display: block;
+        }
+        
+        .placeholder-view {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 100%;
+            text-align: center;
+            color: var(--text-secondary);
+        }
+        .placeholder-view i {
+            font-size: 4em;
+            color: var(--gold-color);
+            margin-bottom: 20px;
+        }
+        .placeholder-view h2 {
+            margin: 0;
+            font-size: 1.5em;
+        }
+        .placeholder-view p {
+            margin-top: 10px;
+        }
+
+
+        /* Dashboard Styles */
+        .search-bar {
+            display: flex;
+            align-items: center;
+            background-color: var(--card-bg);
+            padding: 12px 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .search-bar i {
+            margin-right: 10px;
+            color: var(--text-secondary);
+        }
+
+        .search-bar input {
+            background: none;
+            border: none;
+            color: var(--text-color);
+            width: 100%;
+            outline: none;
+            font-size: 1em;
+        }
+
+        .content-section h2 {
+            margin-top: 0;
+            margin-bottom: 15px;
+            font-size: 1.1em;
+            color: var(--text-secondary);
+        }
+
+        .crypto-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .crypto-card {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: var(--card-bg);
+            padding: 15px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: transform 0.2s, background-color 0.2s;
+        }
+
+        .crypto-card:hover {
+            transform: scale(1.02);
+            background-color: #2a2a2a;
+        }
+
+        .crypto-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .crypto-ticker {
+            font-weight: 600;
+            font-size: 1.1em;
+        }
+
+        .crypto-name {
+            font-size: 0.8em;
+            color: var(--text-secondary);
+        }
+
+        .crypto-price {
+            text-align: right;
+        }
+
+        .price-value {
+            display: block;
+            font-weight: 600;
+        }
+
+        .price-change {
+            font-size: 0.8em;
+        }
+
+        .price-change.positive { color: var(--positive-color); }
+        .price-change.negative { color: var(--negative-color); }
+
+        /* Detail View Styles */
+        .crypto-detail-header { text-align: center; }
+        .crypto-detail-header h1 { margin: 0; font-size: 2em; }
+        .crypto-detail-header p { margin: 5px 0 20px; color: var(--text-secondary); font-size: 1.2em; }
+
+        .price-display {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .current-price {
+            font-size: 2.5em;
+            font-weight: 700;
+            color: var(--gold-color);
+        }
+
+        .chart-container {
+            background-color: var(--card-bg);
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .chart-placeholder {
+            width: 100%;
+            border-radius: 8px;
+            margin-top: 10px;
+        }
+
+        .detail-tabs {
+            display: flex;
+            justify-content: space-around;
+            border-bottom: 1px solid #333;
+            margin-bottom: 15px;
+        }
+
+        .tab-button {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            padding: 10px 5px;
+            cursor: pointer;
+            font-size: 0.9em;
+            font-weight: 600;
+            border-bottom: 2px solid transparent;
+            transition: color 0.3s, border-color 0.3s;
+            flex-grow: 1;
+        }
+
+        .tab-button.active {
+            color: var(--gold-color);
+            border-bottom-color: var(--gold-color);
+        }
+
+        .content-pane {
+            display: none;
+        }
+
+        .content-pane.active {
+            display: block;
+        }
+
+        .converter-tool {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .converter-tool input, .converter-tool select {
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid #333;
+            background-color: var(--card-bg);
+            color: var(--text-color);
+            font-size: 1em;
+        }
+
+        .converter-tool input:focus, .converter-tool select:focus {
+            outline: none;
+            border-color: var(--gold-color);
+        }
+
+        #wallet-content input {
+            width: calc(100% - 20px);
+            margin-bottom: 10px;
+        }
+        .verify-btn {
+            width: 100%;
+            padding: 12px;
+            background-color: var(--gold-color);
+            color: var(--dark-bg);
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        .verify-btn:hover {
+            background-color: #b8941f;
+        }
+        
+        .demo-message {
+            background-color: #333;
+            border-left: 4px solid var(--gold-color);
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 5px;
+            font-size: 0.9em;
+        }
+
+        /* Estilos para el estado de carga */
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: var(--text-secondary);
+        }
+        .loading i {
+            font-size: 2em;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Footer */
+        .app-footer {
+            background-color: var(--card-bg);
+            border-top: 1px solid #333;
+            padding: 10px 0;
+        }
+
+        .bottom-nav {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+        }
+
+        .nav-btn {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            font-size: 0.7em;
+            cursor: pointer;
+            padding: 5px;
+            transition: color 0.3s;
+        }
+
+        .nav-btn i {
+            font-size: 1.2em;
+            margin-bottom: 4px;
+        }
+
+        .nav-btn.active {
+            color: var(--gold-color);
+        }
+
+        .copyright {
+            text-align: center;
+            margin: 10px 0 0;
+            font-size: 0.7em;
+            color: var(--text-secondary);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="logo-title">
+                <img src="aurumx.png" alt="AurumX Logo" class="logo">
+                <h1>Cryptotracker</h1>
+            </div>
+            <button id="lang-toggle" class="lang-toggle">
+                <i class="fas fa-globe"></i> <span id="current-lang">ES</span>
+            </button>
+        </header>
+
+        <!-- Main Content Area -->
+        <main class="app-main">
+            <!-- Dashboard View -->
+            <section id="dashboard-view" class="view active">
+                <div class="search-bar">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="search-input" placeholder="Buscar criptomoneda..." data-translate-placeholder="search_placeholder">
+                </div>
+
+                <div class="content-section">
+                    <h2 data-translate="trending">Trending</h2>
+                    <div class="crypto-list" id="crypto-list">
+                        <!-- Las tarjetas de cripto se generarán aquí con JavaScript -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- Markets View (NUEVO) -->
+            <section id="markets-view" class="view placeholder-view">
+                <i class="fas fa-chart-line"></i>
+                <h2 data-translate="markets_title">Mercados</h2>
+                <p data-translate="markets_text">Aquí podrás explorar todos los mercados, pares de divisas y volumen de trading en un futuro.</p>
+            </section>
+
+            <!-- Crypto Detail View -->
+            <section id="crypto-detail-view" class="view">
+                <div class="crypto-detail-header">
+                    <h1 id="detail-title">--</h1>
+                    <p id="detail-ticker">--</p>
+                </div>
+                <div class="price-display">
+                    <span class="current-price">--</span>
+                    <span class="price-change">--</span>
+                </div>
+                
+                <div class="chart-container" id="chart-container">
+                    <p data-translate="chart_title">Gráfico de Precios (Demo)</p>
+                    <img src="https://via.placeholder.com/400x200/1a1a2e/eee?text=Gráfico+Interactivo" alt="Price Chart" class="chart-placeholder">
+                </div>
+
+                <div class="detail-tabs">
+                    <button class="tab-button active" data-tab="summary" data-translate="tab_summary">Resumen</button>
+                    <button class="tab-button" data-tab="converter" data-translate="tab_converter">Conversor</button>
+                    <button class="tab-button" data-tab="onchain" data-translate="tab_onchain">On-Chain</button>
+                    <button class="tab-button" data-tab="wallet" data-translate="tab_wallet">Wallet</button>
+                </div>
+
+                <div class="tab-content">
+                    <div id="summary-content" class="content-pane active">
+                        <!-- Content will be dynamically inserted here -->
+                    </div>
+                    <div id="converter-content" class="content-pane">
+                        <div class="demo-message" data-translate="converter_demo">
+                           <i class="fas fa-info-circle"></i> <strong>Conversor de Demostración:</strong> Los tipos de cambio son fijos y solo para ilustrar la función.
+                        </div>
+                        <div class="converter-tool">
+                            <input type="number" id="convert-from-amount" placeholder="1.00" value="1">
+                            <select id="convert-from-crypto">
+                                <option value="USD">USD</option>
+                                <option value="BTC">BTC</option>
+                                <option value="ETH">ETH</option>
+                            </select>
+                            <span>=</span>
+                            <input type="text" id="convert-to-amount" placeholder="0.00" readonly>
+                            <select id="convert-to-crypto">
+                                <option value="BTC">BTC</option>
+                                <option value="ETH">ETH</option>
+                                <option value="USD">USD</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div id="onchain-content" class="content-pane">
+                        <div class="demo-message" data-translate="onchain_demo">
+                           <i class="fas fa-info-circle"></i> <strong>Análisis On-Chain (Demo):</strong> En una versión real, aquí se mostrarían datos de transacciones, grandes tenedores y actividad de la red directamente desde la blockchain.
+                        </div>
+                        <p data-translate="onchain_text">Análisis de transacciones, grandes tenedores y actividad de la red.</p>
+                    </div>
+                    <div id="wallet-content" class="content-pane">
+                         <div class="demo-message" data-translate="wallet_demo">
+                           <i class="fas fa-info-circle"></i> <strong>Verificador de Wallet (Demo):</strong> Esta función conectaría con exploradores de blockchain (como Etherscan) para mostrar el balance y el historial de cualquier dirección.
+                        </div>
+                        <input type="text" id="wallet-address-input" placeholder="Pegar dirección de wallet..." data-translate-placeholder="wallet_placeholder">
+                        <button class="verify-btn" data-translate="verify_button">Verificar</button>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer Navigation -->
+        <footer class="app-footer">
+            <nav class="bottom-nav">
+                <button class="nav-btn active" data-view="dashboard-view">
+                    <i class="fas fa-home"></i>
+                    <span data-translate="nav_home">Inicio</span>
+                </button>
+                <button class="nav-btn" data-view="markets-view">
+                    <i class="fas fa-chart-line"></i>
+                    <span data-translate="nav_markets">Mercados</span>
+                </button>
+                <button class="nav-btn" data-view="converter-view">
+                    <i class="fas fa-exchange-alt"></i>
+                    <span data-translate="nav_converter">Convertir</span>
+                </button>
+                <button class="nav-btn" data-view="wallet-view">
+                    <i class="fas fa-wallet"></i>
+                    <span data-translate="nav_wallet">Wallet</span>
+                </button>
+                <button class="nav-btn" data-view="profile-view">
+                    <i class="fas fa-user"></i>
+                    <span data-translate="nav_profile">Perfil</span>
+                </button>
+            </nav>
+            <p class="copyright">© 2025 Cryptotracker by DBHK</p>
+        </footer>
+    </div>
+
+    <!-- =================== JAVASCRIPT LOGIC =================== -->
+    <script>
+    document.addEventListener('DOMContentLoaded', () => {
+
+        // --- FIX CORS: Añadimos el Proxy ---
+        const CORS_PROXY = 'https://cors-anywhere.herokuapp.com/';
+        const API_KEY = 'AQUÍ_VA_TU_API_KEY'; 
+        const API_BASE_URL = 'https://api.coingecko.com/api/v3';
+
+        const ApiService = {
+            getMarketData: function() {
+                console.log("API REAL: Obteniendo datos de mercado...");
+                const ids = 'bitcoin,ethereum';
+                const url = `${CORS_PROXY}${API_BASE_URL}/coins/markets?vs_currency=usd&ids=${ids}&order=market_cap_desc&per_page=10&page=1&sparkline=false&price_change_percentage=24h&x_cg_demo_api_key=${API_KEY}`;
+                
+                return fetch(url)
+                    .then(response => {
+                        if (!response.ok) {
+                            throw new Error('Error en la red al obtener datos de mercado');
+                        }
+                        return response.json();
+                    });
+            },
+            getCryptoDetail: function(ticker) {
+                 console.log(`API REAL: Obteniendo detalles para ${ticker}...`);
+                 const coinId = ticker.toLowerCase() === 'BTC' ? 'bitcoin' : 'ethereum';
+                 const url = `${CORS_PROXY}${API_BASE_URL}/coins/${coinId}?localization=false&tickers=false&market_data=true&community_data=false&developer_data=false&sparkline=false&x_cg_demo_api_key=${API_KEY}`;
+
+                 return fetch(url)
+                    .then(response => {
+                        if (!response.ok) {
+                            throw new Error(`Error en la red al obtener detalles de ${ticker}`);
+                        }
+                        return response.json();
+                    });
+            }
+        };
+
+        const DataManager = {
+            formatApiData: function(apiData) {
+                const formattedData = {};
+                apiData.forEach(crypto => {
+                    formattedData[crypto.symbol.toUpperCase()] = {
+                        name: crypto.name,
+                        price: crypto.current_price,
+                        change: crypto.price_change_percentage_24h,
+                        id: crypto.id
+                    };
+                });
+                formattedData.AX = { name: 'AurumX', isListed: false };
+                return formattedData;
+            },
+            
+            getMarketDataFormatted: async function() {
+                const apiData = await ApiService.getMarketData();
+                return this.formatApiData(apiData);
+            },
+
+            getCryptoDetailFormatted: async function(ticker) {
+                const apiData = await ApiService.getCryptoDetail(ticker);
+                const marketData = apiData.market_data;
+                return {
+                    name: apiData.name,
+                    price: marketData.current_price.usd,
+                    change: marketData.price_change_percentage_24h,
+                    id: apiData.id
+                };
+            }
+        };
+
+        // --- ELEMENTS ---
+        const views = document.querySelectorAll('.view');
+        const navButtons = document.querySelectorAll('.nav-btn');
+        const langToggle = document.getElementById('lang-toggle');
+        const currentLangSpan = document.getElementById('current-lang');
+        const cryptoList = document.getElementById('crypto-list');
+        const tabButtons = document.querySelectorAll('.tab-button');
+        const contentPanes = document.querySelectorAll('.content-pane');
+        const chartContainer = document.getElementById('chart-container');
+        const searchInput = document.getElementById('search-input');
+        
+        // Converter elements
+        const convertFromAmount = document.getElementById('convert-from-amount');
+        const convertFromCrypto = document.getElementById('convert-from-crypto');
+        const convertToAmount = document.getElementById('convert-to-amount');
+        const convertToCrypto = document.getElementById('convert-to-crypto');
+
+        // --- STATE ---
+        let currentLang = 'es';
+        let cryptoDataCache = {};
+
+        // --- TRANSLATIONS ---
+        const translations = {
+            es: {
+                search_placeholder: "Buscar criptomoneda...", trending: "Trending", chart_title: "Gráfico de Precios (Demo)", tab_summary: "Resumen", tab_converter: "Conversor", tab_onchain: "On-Chain", tab_wallet: "Wallet", summary_text: "Capitalización de mercado, suministro circulante y otros datos clave aquí.", onchain_text: "Análisis de transacciones, grandes tenedores y actividad de la red.", wallet_placeholder: "Pegar dirección de wallet...", verify_button: "Verificar", nav_home: "Inicio", nav_markets: "Mercados", nav_converter: "Convertir", nav_wallet: "Wallet", nav_profile: "Perfil", not_listed_message: "Esta criptomoneda aún no está listada en nuestros exchanges. ¡Vuelve pronto!", search_demo_message: "La función de búsqueda está desactivada en este prototipo.", converter_demo: "Conversor de Demostración: Los tipos de cambio son fijos y solo para ilustrar la función.", onchain_demo: "Análisis On-Chain (Demo): En una versión real, aquí se mostrarían datos de transacciones, grandes tenedores y actividad de la red directamente desde la blockchain.", wallet_demo: "Verificador de Wallet (Demo): Esta función conectaría con exploradores de blockchain (como Etherscan) para mostrar el balance y el historial de cualquier dirección.", wallet_verify_demo: "Verificación de demostración. En una app real, se mostraría el balance de la dirección.", loading: "Cargando...",
+                markets_title: "Mercados", markets_text: "Aquí podrás explorar todos los mercados, pares de divisas y volumen de trading en un futuro."
+            },
+            en: {
+                search_placeholder: "Search cryptocurrency...", trending: "Trending", chart_title: "Price Chart (Demo)", tab_summary: "Summary", tab_converter: "Converter", tab_onchain: "On-Chain", tab_wallet: "Wallet", summary_text: "Market cap, circulating supply, and other key data here.", onchain_text: "Transaction analysis, large holders, and network activity.", wallet_placeholder: "Paste wallet address...", verify_button: "Verify", nav_home: "Home", nav_markets: "Markets", nav_converter: "Convert", nav_wallet: "Wallet", nav_profile: "Profile", not_listed_message: "This cryptocurrency is not yet listed on our exchanges. Check back soon!", search_demo_message: "The search function is disabled in this prototype.", converter_demo: "Demo Converter: Exchange rates are fixed and for illustration purposes only.", onchain_demo: "On-Chain Analysis (Demo): In a real version, this would show transaction data, large holders, and network activity directly from blockchain.", wallet_demo: "Wallet Verifier (Demo): This feature would connect to blockchain explorers (like Etherscan) to show balance and history of any address.", wallet_verify_demo: "Demo verification. In a real app, address balance would be shown.", loading: "Loading...",
+                markets_title: "Markets", markets_text: "Here you will be able to explore all markets, trading pairs and volume in the future."
+            }
+        };
+
+        // --- FUNCTIONS ---
+        function showView(viewId) {
+            views.forEach(view => view.classList.remove('active'));
+            document.getElementById(viewId).classList.add('active');
+            navButtons.forEach(btn => {
+                btn.classList.remove('active');
+                if (btn.dataset.view === viewId) btn.classList.add('active');
+            });
+        }
+
+        function switchLanguage(lang) {
+            currentLang = lang; currentLangSpan.textContent = lang.toUpperCase();
+            document.querySelectorAll('[data-translate]').forEach(element => {
+                const key = element.getAttribute('data-translate');
+                if (translations[lang][key]) element.textContent = translations[lang][key];
+            });
+            document.querySelectorAll('[data-translate-placeholder]').forEach(element => {
+                const key = element.getAttribute('data-translate-placeholder');
+                if (translations[lang][key]) element.placeholder = translations[lang][key];
+            });
+        }
+
+        async function renderCryptoList() {
+            cryptoList.innerHTML = `<div class="loading"><i class="fas fa-spinner"></i><p>${translations[currentLang].loading}</p></div>`;
+            try {
+                cryptoDataCache = await DataManager.getMarketDataFormatted();
+                cryptoList.innerHTML = '';
+                const tickers = Object.keys(cryptoDataCache);
+
+                tickers.forEach(ticker => {
+                    const crypto = cryptoDataCache[ticker];
+                    const card = document.createElement('div');
+                    card.className = 'crypto-card';
+                    card.dataset.crypto = ticker;
+
+                    if (crypto.isListed === false) {
+                        card.innerHTML = `
+                            <div class="crypto-info"><span class="crypto-ticker">${ticker}</span><span class="crypto-name">${crypto.name}</span></div>
+                            <div class="crypto-price"><span class="price-value">Próximamente</span><span class="price-change">--</span></div>`;
+                    } else {
+                        const changeClass = crypto.change > 0 ? 'positive' : 'negative';
+                        const changeSymbol = crypto.change > 0 ? '▲' : '▼';
+                        card.innerHTML = `
+                            <div class="crypto-info"><span class="crypto-ticker">${ticker}</span><span class="crypto-name">${crypto.name}</span></div>
+                            <div class="crypto-price"><span class="price-value">$${crypto.price.toLocaleString()}</span><span class="price-change ${changeClass}">${changeSymbol} ${Math.abs(crypto.change).toFixed(2)}%</span></div>`;
+                    }
+                    cryptoList.appendChild(card);
+                });
+            } catch (error) {
+                console.error(error);
+                cryptoList.innerHTML = `<p style="color:red; text-align:center;">Error al cargar los datos. Revisa tu API Key y tu conexión a internet. Asegúrate de haber activado el proxy temporal visitando: <a href="https://cors-anywhere.herokuapp.com/corsdemo" target="_blank">https://cors-anywhere.herokuapp.com/corsdemo</a></p>`;
+            }
+        }
+
+        async function showCryptoDetail(ticker) {
+            document.getElementById('detail-title').textContent = translations[currentLang].loading;
+            document.getElementById('detail-ticker').textContent = '';
+            document.querySelector('.current-price').textContent = '--';
+            document.querySelector('.price-display .price-change').textContent = '--';
+            chartContainer.style.display = 'none';
+            const summaryPane = document.getElementById('summary-content');
+            summaryPane.innerHTML = `<div class="loading"><i class="fas fa-spinner"></i><p>${translations[currentLang].loading}</p></div>`;
+
+            showView('crypto-detail-view');
+
+            try {
+                let crypto;
+                if (ticker === 'AX') {
+                    crypto = { name: 'AurumX', isListed: false };
+                } else {
+                    crypto = await DataManager.getCryptoDetailFormatted(ticker);
+                }
+                
+                if (crypto.isListed === false) {
+                    document.getElementById('detail-title').textContent = crypto.name;
+                    document.getElementById('detail-ticker').textContent = ticker;
+                    document.querySelector('.current-price').textContent = 'N/A';
+                    document.querySelector('.price-display .price-change').textContent = 'Sin datos';
+                    document.querySelector('.price-display .price-change').className = 'price-change';
+                    summaryPane.innerHTML = `<p style="text-align: center; padding: 20px;"><i class="fas fa-info-circle" style="font-size: 1.5em; color: var(--gold-color); display:block; margin-bottom: 10px;"></i> ${translations[currentLang].not_listed_message}</p>`;
+                    showTab('summary');
+                    return;
+                }
+
+                chartContainer.style.display = 'block';
+                const changeClass = crypto.change > 0 ? 'positive' : 'negative';
+                const changeSymbol = crypto.change > 0 ? '▲' : '▼';
+
+                document.getElementById('detail-title').textContent = crypto.name;
+                document.getElementById('detail-ticker').textContent = ticker;
+                document.querySelector('.current-price').textContent = `$${crypto.price.toLocaleString()}`;
+                document.querySelector('.price-display .price-change').textContent = `${changeSymbol} ${Math.abs(crypto.change).toFixed(2)}% (24h)`;
+                document.querySelector('.price-display .price-change').className = `price-change ${changeClass}`;
+                
+                summaryPane.innerHTML = `<p data-translate="summary_text">${translations[currentLang].summary_text}</p>`;
+                showTab('summary');
+            } catch (error) {
+                console.error(error);
+                summaryPane.innerHTML = `<p style="color:red; text-align:center;">Error al cargar los detalles de ${ticker}.</p>`;
+            }
+        }
+        
+        function showTab(tabId) {
+            tabButtons.forEach(btn => btn.classList.remove('active'));
+            contentPanes.forEach(pane => pane.classList.remove('active'));
+            document.querySelector(`[data-tab="${tabId}"]`).classList.add('active');
+            document.getElementById(`${tabId}-content`).classList.add('active');
+        }
+
+        function handleConversion() {
+            const amount = parseFloat(convertFromAmount.value) || 0;
+            const from = convertFromCrypto.value;
+            const to = convertToCrypto.value;
+            let rate = 1;
+            if (cryptoDataCache[from]) rate = cryptoDataCache[from].price;
+            else if (from === 'USD') rate = 1;
+            
+            const priceInUSD = amount * rate;
+            let toRate = 1;
+            if (cryptoDataCache[to]) toRate = cryptoDataCache[to].price;
+            else if (to === 'USD') toRate = 1;
+
+            const result = priceInUSD / toRate;
+            convertToAmount.value = result.toFixed(6);
+        }
+        
+        function handleSearch() { alert(translations[currentLang].search_demo_message); }
+        function handleWalletVerify() {
+            const address = document.getElementById('wallet-address-input').value;
+            if (address) alert(translations[currentLang].wallet_verify_demo);
+            else alert("Por favor, introduce una dirección de wallet.");
+        }
+
+        // --- EVENT LISTENERS ---
+        navButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const viewId = btn.dataset.view;
+                if (viewId === 'converter-view' || viewId === 'wallet-view') { showView('crypto-detail-view'); showTab(viewId.replace('-view', '')); }
+                else { showView(viewId); }
+            });
+        });
+        langToggle.addEventListener('click', () => { const newLang = currentLang === 'es' ? 'en' : 'es'; switchLanguage(newLang); });
+        cryptoList.addEventListener('click', (e) => { const card = e.target.closest('.crypto-card'); if (card) { const ticker = card.dataset.crypto; showCryptoDetail(ticker); } });
+        tabButtons.forEach(btn => { btn.addEventListener('click', () => { const tabId = btn.dataset.tab; showTab(tabId); }); });
+        convertFromAmount.addEventListener('input', handleConversion);
+        convertFromCrypto.addEventListener('change', handleConversion);
+        convertToCrypto.addEventListener('change', handleConversion);
+        searchInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') handleSearch(); });
+        document.querySelector('.search-bar i').addEventListener('click', handleSearch);
+        document.querySelector('.verify-btn').addEventListener('click', handleWalletVerify);
+
+        // --- INITIALIZATION ---
+        switchLanguage('es');
+        renderCryptoList();
+    });
+    </script>
+</body>
+</html>
